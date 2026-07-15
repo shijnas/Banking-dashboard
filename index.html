@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura Bank | Premium Financial Analytics Dashboard</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- ApexCharts CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow glow-top-left"></div>
+  <div class="ambient-glow glow-bottom-right"></div>
+  <div class="ambient-glow glow-center"></div>
+
+  <!-- Toast notification system container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#brand-grad)" />
+            <path d="M16 8L23 20H9L16 8Z" fill="white" />
+            <defs>
+              <linearGradient id="brand-grad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B5CF6" />
+                <stop offset="1" stop-color="#3B82F6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="brand-name">Aura Bank</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="view-dashboard"><a><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a></li>
+          <li class="nav-item" data-target="view-accounts"><a><i data-lucide="wallet"></i> <span>Accounts</span></a></li>
+          <li class="nav-item" data-target="view-transactions"><a><i data-lucide="arrow-left-right"></i> <span>Transactions</span></a></li>
+          <li class="nav-item" data-target="view-cards"><a><i data-lucide="credit-card"></i> <span>Cards</span></a></li>
+          <li class="nav-item" data-target="view-investments"><a><i data-lucide="trending-up"></i> <span>Investments</span></a></li>
+          <li class="nav-item" data-target="view-loans"><a><i data-lucide="banknote"></i> <span>Loans</span></a></li>
+          <li class="nav-item" data-target="view-analytics"><a><i data-lucide="bar-chart-3"></i> <span>Analytics</span></a></li>
+          <li class="nav-item" data-target="view-budget"><a><i data-lucide="pie-chart"></i> <span>Budget</span></a></li>
+          <li class="nav-item" data-target="view-notifications">
+            <a class="nav-notifications">
+              <i data-lucide="bell"></i> 
+              <span>Notifications</span>
+              <span class="badge" id="sidebarNotificationBadge">4</span>
+            </a>
+          </li>
+          <li class="nav-item" data-target="view-settings"><a><i data-lucide="settings"></i> <span>Settings</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar-container">
+            <img src="user-profile.png" alt="User Avatar" class="user-avatar-img">
+            <span class="status-indicator"></span>
+          </div>
+          <div class="user-details">
+            <span class="user-name">Shijnas Yunus</span>
+            <span class="user-role">Premium Member</span>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="Logout" aria-label="Logout"><i data-lucide="log-out"></i></button>
+      </div>
+    </aside>
+
+    <!-- Main Content wrapper -->
+    <div class="main-content">
+      <!-- Top Navigation Header -->
+      <header class="top-nav">
+        <div class="header-left">
+          <button class="mobile-menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="greeting-container">
+            <h1 class="greeting" id="topNavGreeting">Good Morning, Shijnas Yunus 👋</h1>
+            <p class="subtitle" id="topNavSubtitle">Financial Overview</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Interactive Search Bar -->
+          <div class="search-bar">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="globalSearchInput" placeholder="Search...">
+            <span class="shortcut-key">⌘K</span>
+            <div id="searchDropdown" class="header-dropdown-panel hidden">
+              <!-- Dynamically populated search suggestions -->
+            </div>
+          </div>
+          
+          <!-- Messages Trigger & Dropdown -->
+          <div class="dropdown-wrapper">
+            <button class="icon-btn" id="messagesBtn" title="Messages" aria-label="Messages">
+              <i data-lucide="mail"></i>
+              <span class="dot"></span>
+            </button>
+            <div id="messagesDropdown" class="header-dropdown-panel hidden">
+              <div class="dropdown-header">
+                <h4>Messages</h4>
+                <a href="#" class="mark-read-all">Mark read</a>
+              </div>
+              <div class="dropdown-list" id="messagesDropdownList">
+                <!-- Dynamically populated messages -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Trigger & Dropdown -->
+          <div class="dropdown-wrapper">
+            <button class="icon-btn" id="notificationsBtn" title="Notifications" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="dot highlight" id="headerNotificationDot"></span>
+            </button>
+            <div id="notificationsDropdown" class="header-dropdown-panel hidden">
+              <div class="dropdown-header">
+                <h4>Notifications</h4>
+                <button class="mark-read-all" id="clearAllNotificationsBtn">Clear all</button>
+              </div>
+              <div class="dropdown-list" id="notificationsDropdownList">
+                <!-- Dynamically populated notifications -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Toggle -->
+          <div class="theme-toggle-wrapper">
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme" aria-label="Toggle Theme">
+              <i data-lucide="moon" class="theme-icon-dark"></i>
+              <i data-lucide="sun" class="theme-icon-light hidden"></i>
+            </button>
+          </div>
+
+          <!-- Profile Trigger & Dropdown -->
+          <div class="dropdown-wrapper">
+            <div class="profile-dropdown-trigger" id="profileDropdownTrigger">
+              <img src="user-profile.png" alt="Avatar" class="avatar-small">
+              <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+            </div>
+            <div id="profileDropdown" class="header-dropdown-panel hidden">
+              <div class="profile-dropdown-header">
+                <span class="profile-name">Shijnas Yunus</span>
+                <span class="profile-email">shijnas@aurabank.com</span>
+              </div>
+              <ul class="profile-dropdown-menu">
+                <li data-action="view-profile"><i data-lucide="user"></i> My Profile</li>
+                <li data-action="view-settings"><i data-lucide="settings"></i> System Settings</li>
+                <li data-action="view-cards"><i data-lucide="credit-card"></i> Manage Cards</li>
+                <li class="divider"></li>
+                <li id="profileDropdownLogout" class="danger"><i data-lucide="log-out"></i> Sign Out</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers Container -->
+      <div class="views-wrapper">
+        
+        <!-- VIEW 1: DASHBOARD (Active View) -->
+        <div id="view-dashboard" class="view-pane active">
+          <main class="dashboard-grid">
+            <!-- Portfolio Growth Card (8 columns) -->
+            <section class="card portfolio-growth-card col-span-8">
+              <div class="card-header">
+                <div class="header-info">
+                  <span class="card-label">Portfolio Growth</span>
+                  <h2 class="card-title">₹1,452,980.20</h2>
+                  <span class="card-change positive"><i data-lucide="arrow-up-right"></i> +12.4% vs last quarter</span>
+                </div>
+                <div class="time-filters" id="portfolioTimeFilters">
+                  <button class="filter-btn">1D</button>
+                  <button class="filter-btn">1W</button>
+                  <button class="filter-btn active">1M</button>
+                  <button class="filter-btn">6M</button>
+                  <button class="filter-btn">1Y</button>
+                  <button class="filter-btn">ALL</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="portfolioChart" class="chart-container"></div>
+              </div>
+            </section>
+
+            <!-- Asset Allocation (4 columns) -->
+            <section class="card asset-allocation-card col-span-4">
+              <div class="card-header">
+                <h3 class="card-title-small">Asset Allocation</h3>
+                <button class="icon-btn-small" id="allocationOptionsBtn" aria-label="More Options"><i data-lucide="more-horizontal"></i></button>
+              </div>
+              <div class="card-body donut-chart-wrapper">
+                <div id="allocationChart"></div>
+                <div class="allocation-legend" id="allocationLegend"></div>
+              </div>
+            </section>
+
+            <!-- Total Balance Card (4 columns) -->
+            <section class="card balance-card col-span-4">
+              <div class="card-body balance-flex">
+                <div class="balance-details">
+                  <span class="card-label">Total Balance</span>
+                  <h2 class="balance-amount" id="dashboardTotalBalance">₹1,284,450.60</h2>
+                  <div class="balance-meta">
+                    <span class="trend-badge positive">
+                      <i data-lucide="trending-up"></i> +4.2%
+                    </span>
+                    <span class="meta-label">this month</span>
+                  </div>
+                </div>
+                <div class="sparkline-wrapper">
+                  <div id="balanceSparkline"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Credit Card Widget (4 columns) -->
+            <section class="card card-widget-card col-span-4">
+              <div class="card-body card-3d-scene">
+                <!-- 3D Flippable Credit Card -->
+                <div class="premium-credit-card" id="premiumCreditCard">
+                  <!-- Front Side of Card -->
+                  <div class="card-face card-front">
+                    <div class="card-shine"></div>
+                    <div class="card-glow"></div>
+                    <div class="card-top">
+                      <div class="card-type">Aura Platinum</div>
+                      <div class="card-brand-logo"><span class="brand-visa">VISA</span></div>
+                    </div>
+                    
+                    <div class="card-middle">
+                      <div class="chip-container">
+                        <div class="card-chip"></div>
+                        <div class="contactless-icon"><i data-lucide="wifi" class="wifi-icon"></i></div>
+                      </div>
+                      <div class="card-number">•••• •••• •••• 8452</div>
+                    </div>
+                    
+                    <div class="card-bottom">
+                      <div class="card-holder-info">
+                        <div class="card-label-xs">CARD HOLDER</div>
+                        <div class="card-holder-name">SHIJNAS YUNUS</div>
+                      </div>
+                      <div class="card-expiry-info">
+                        <div class="card-label-xs">EXPIRES</div>
+                        <div class="card-expiry-date">09/28</div>
+                      </div>
+                      <div class="card-balance-info">
+                        <div class="card-label-xs">LIMIT</div>
+                        <div class="card-limit">₹50,000</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Back Side of Card -->
+                  <div class="card-face card-back">
+                    <div class="card-back-stripe"></div>
+                    <div class="card-back-middle">
+                      <div class="card-signature-box">
+                        <span class="card-sig-line">SHIJNAS YUNUS</span>
+                      </div>
+                      <div class="card-cvv-box">
+                        <span class="card-label-xs">CVV</span>
+                        <span class="card-cvv-number">438</span>
+                      </div>
+                    </div>
+                    <div class="card-back-bottom">
+                      <div class="card-desc-xs">Issued by Aura Bank UK. Protected under national banking protocols.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Recent Transactions (4 columns) -->
+            <section class="card transactions-card col-span-4">
+              <div class="card-header">
+                <h3 class="card-title-small">Recent Transactions</h3>
+                <button class="view-all-link" id="txViewAllLink" style="background:none;border:none;cursor:pointer;">View All</button>
+              </div>
+              <div class="card-body transactions-list-wrapper">
+                <div class="transactions-list" id="transactionsList"></div>
+              </div>
+            </section>
+
+            <!-- Spending Analytics (4 columns) -->
+            <section class="card spending-analytics-card col-span-4">
+              <div class="card-header">
+                <h3 class="card-title-small">Spending Analytics</h3>
+                <div class="dropdown-container">
+                  <button class="dropdown-btn-small" id="spendingMonthDropdownBtn">July <i data-lucide="chevron-down"></i></button>
+                  <div id="spendingMonthDropdown" class="header-dropdown-panel hidden">
+                    <ul class="dropdown-menu-list">
+                      <li data-val="July">July</li>
+                      <li data-val="June">June</li>
+                      <li data-val="May">May</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body radial-chart-wrapper">
+                <div id="spendingRadialChart"></div>
+                <div class="radial-stats">
+                  <div class="stat-item">
+                    <span class="stat-label">Budget Limit</span>
+                    <span class="stat-val">₹8,500.00</span>
+                  </div>
+                  <div class="stat-divider"></div>
+                  <div class="stat-item">
+                    <span class="stat-label">Remaining</span>
+                    <span class="stat-val highlight">₹2,142.30</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Investment Performance (4 columns) -->
+            <section class="card investment-perf-card col-span-4">
+              <div class="card-header">
+                <h3 class="card-title-small">Investment Performance</h3>
+                <button class="icon-btn-small" id="refreshInvestmentBtn" aria-label="Refresh Chart"><i data-lucide="refresh-cw"></i></button>
+              </div>
+              <div class="card-body">
+                <div id="investmentBarChart" class="chart-container"></div>
+              </div>
+            </section>
+
+            <!-- Savings Goal (4 columns) -->
+            <section class="card savings-goal-card col-span-4">
+              <div class="card-header">
+                <h3 class="card-title-small">Savings Goals</h3>
+                <button class="add-goal-btn" id="addSavingsGoalBtn" title="Add Goal"><i data-lucide="plus"></i></button>
+              </div>
+              <div class="card-body goals-wrapper">
+                <div class="goals-container" id="savingsGoalsContainer"></div>
+              </div>
+            </section>
+
+            <!-- Income vs Expenses (6 columns) -->
+            <section class="card income-expense-card col-span-6">
+              <div class="card-header">
+                <div class="header-info">
+                  <h3 class="card-title-small">Income vs Expenses</h3>
+                  <p class="card-desc">Monthly Cash Flow Comparison</p>
+                </div>
+                <div class="dropdown-container">
+                  <button class="dropdown-btn-small" id="incomeRangeBtn">Last 6 Months <i data-lucide="chevron-down"></i></button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="incomeExpenseChart" class="chart-container"></div>
+              </div>
+            </section>
+
+            <!-- Upcoming Bills (3 columns) -->
+            <section class="card bills-card col-span-3">
+              <div class="card-header">
+                <h3 class="card-title-small">Upcoming Bills</h3>
+                <span class="counter-badge" id="upcomingBillsBadge">4 Due</span>
+              </div>
+              <div class="card-body bills-list-wrapper">
+                <div class="bills-list" id="billsList"></div>
+              </div>
+            </section>
+
+            <!-- Financial Insights (3 columns) -->
+            <section class="card insights-card col-span-3">
+              <div class="card-header">
+                <h3 class="card-title-small">Aura AI Insights</h3>
+                <div class="pulse-indicator">
+                  <span class="pulse-ring"></span>
+                  <span class="pulse-dot"></span>
+                </div>
+              </div>
+              <div class="card-body insights-wrapper" id="insightsList"></div>
+            </section>
+          </main>
+        </div>
+
+        <!-- VIEW 2: ACCOUNTS -->
+        <div id="view-accounts" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">My Financial Accounts</h2>
+            <div class="view-row">
+              <div class="card account-detail-card">
+                <div class="card-body flex-row justify-between">
+                  <div>
+                    <span class="card-label">Main Checking Account</span>
+                    <h3 class="account-balance">₹189,230.50</h3>
+                    <p class="card-desc">Aura Platinum Checking •••• 1048</p>
+                  </div>
+                  <button class="action-btn-primary quick-transfer-btn" data-account="Checking">Transfer</button>
+                </div>
+              </div>
+              <div class="card account-detail-card">
+                <div class="card-body flex-row justify-between">
+                  <div>
+                    <span class="card-label">Premium Savings Account</span>
+                    <h3 class="account-balance">₹985,670.10</h3>
+                    <p class="card-desc">High-Yield Interest 4.5% •••• 9283</p>
+                  </div>
+                  <button class="action-btn-primary quick-transfer-btn" data-account="Savings">Transfer</button>
+                </div>
+              </div>
+              <div class="card account-detail-card">
+                <div class="card-body flex-row justify-between">
+                  <div>
+                    <span class="card-label">Investment Portfolio</span>
+                    <h3 class="account-balance">₹108,550.00</h3>
+                    <p class="card-desc">S&P 500 & Tech Holdings •••• Brokerage</p>
+                  </div>
+                  <button class="action-btn-primary quick-transfer-btn" data-account="Brokerage">Transfer</button>
+                </div>
+              </div>
+              <div class="card account-detail-card">
+                <div class="card-body flex-row justify-between">
+                  <div>
+                    <span class="card-label">Crypto Liquidity Wallet</span>
+                    <h3 class="account-balance">₹1,000.00</h3>
+                    <p class="card-desc">Multichain Stablecoins •••• AuraWeb3</p>
+                  </div>
+                  <button class="action-btn-primary quick-transfer-btn" data-account="Crypto">Transfer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: TRANSACTIONS -->
+        <div id="view-transactions" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Transaction History</h2>
+            <div class="card transactions-search-card">
+              <div class="card-body">
+                <div class="filter-controls">
+                  <div class="search-bar filter-search">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="txSearchInput" placeholder="Filter transactions by merchant...">
+                  </div>
+                  <div class="filter-categories" id="txFilterCategories">
+                    <button class="filter-btn active" data-cat="all">All</button>
+                    <button class="filter-btn" data-cat="income">Income</button>
+                    <button class="filter-btn" data-cat="technology">Tech</button>
+                    <button class="filter-btn" data-cat="entertainment">Entertainment</button>
+                    <button class="filter-btn" data-cat="shopping">Shopping</button>
+                  </div>
+                </div>
+                <div class="tx-history-table-wrapper">
+                  <table class="tx-table">
+                    <thead>
+                      <tr>
+                        <th>Merchant</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th class="align-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody id="txHistoryTableBody">
+                      <!-- Dynamically rendered rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: CARDS -->
+        <div id="view-cards" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">My Digital & Physical Cards</h2>
+            <div class="cards-grid-layout">
+              <div class="card-3d-scene" style="max-width:380px; height: 200px; margin-bottom: 24px;">
+                <div class="premium-credit-card active" id="viewCardsPlatinum">
+                  <!-- Front -->
+                  <div class="card-face card-front">
+                    <div class="card-shine"></div>
+                    <div class="card-glow"></div>
+                    <div class="card-top">
+                      <div class="card-type">Aura Platinum</div>
+                      <div class="card-brand-logo"><span class="brand-visa">VISA</span></div>
+                    </div>
+                    <div class="card-middle">
+                      <div class="chip-container"><div class="card-chip"></div></div>
+                      <div class="card-number">•••• •••• •••• 8452</div>
+                    </div>
+                    <div class="card-bottom">
+                      <div class="card-holder-info"><div class="card-holder-name">SHIJNAS YUNUS</div></div>
+                      <div class="card-expiry-info"><div class="card-expiry-date">09/28</div></div>
+                      <div class="card-balance-info"><div class="card-limit">₹50,000</div></div>
+                    </div>
+                  </div>
+                  <!-- Back -->
+                  <div class="card-face card-back">
+                    <div class="card-back-stripe"></div>
+                    <div class="card-back-middle">
+                      <div class="card-signature-box"><span class="card-sig-line">SHIJNAS YUNUS</span></div>
+                      <div class="card-cvv-box"><span class="card-cvv-number">438</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card card-settings-panel">
+                <div class="card-header"><h3 class="card-title-small">Card Controls</h3></div>
+                <div class="card-body">
+                  <div class="card-control-item">
+                    <div>
+                      <h4>Freeze Card</h4>
+                      <p class="card-desc">Temporarily block authorizations on this card</p>
+                    </div>
+                    <label class="switch-container">
+                      <input type="checkbox" id="freezeCardToggle">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="card-control-item">
+                    <div>
+                      <h4>Online Transactions</h4>
+                      <p class="card-desc">Allow card to be used for web purchases</p>
+                    </div>
+                    <label class="switch-container">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="card-control-item">
+                    <div>
+                      <h4>Contactless & Swipes</h4>
+                      <p class="card-desc">Enable NFC chips and magnetic swipes</p>
+                    </div>
+                    <label class="switch-container">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 5: INVESTMENTS -->
+        <div id="view-investments" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Investments Portal</h2>
+            <div class="investments-layout">
+              <div class="card investment-summary col-span-8">
+                <div class="card-header"><h3 class="card-title-small">Portfolio Breakdown</h3></div>
+                <div class="card-body">
+                  <div class="portfolio-stats-grid">
+                    <div class="p-stat">
+                      <span class="card-label">Market Value</span>
+                      <h3 id="portfolioMarketValue">₹108,550.00</h3>
+                    </div>
+                    <div class="p-stat">
+                      <span class="card-label">Total Cost</span>
+                      <h3 id="portfolioTotalCost">₹94,200.00</h3>
+                    </div>
+                    <div class="p-stat">
+                      <span class="card-label">Total Returns</span>
+                      <h3 id="portfolioTotalReturns" class="positive">+₹14,350.00 (15.2%)</h3>
+                    </div>
+                  </div>
+                  
+                  <div class="holdings-list-wrapper">
+                    <h4 class="holdings-title">Assets & Stocks</h4>
+                    <div class="holdings-list" id="portfolioHoldingsList">
+                      <!-- Dynamically rendered holdings -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card quick-buy-card col-span-4">
+                <div class="card-header"><h3 class="card-title-small">Quick Trade</h3></div>
+                <div class="card-body">
+                  <form id="quickTradeForm">
+                    <div class="form-group">
+                      <label>Asset Symbol</label>
+                      <select id="tradeAssetSymbol" class="form-select">
+                        <option value="AAPL">AAPL (Apple)</option>
+                        <option value="TSLA">TSLA (Tesla)</option>
+                        <option value="BTC">BTC (Bitcoin)</option>
+                        <option value="NVDA">NVDA (NVIDIA)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label>Shares / Units</label>
+                      <input type="number" id="tradeUnits" class="form-input" min="0.01" step="0.01" required value="1">
+                    </div>
+                    <div class="form-group">
+                      <label>Payment Source</label>
+                      <select class="form-select">
+                        <option>Main Checking Account (₹189,230.50)</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="action-btn-primary full-width-btn" style="margin-top:16px;">Execute Trade</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 6: LOANS -->
+        <div id="view-loans" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Active Loans & Credit Facilities</h2>
+            <div class="view-row">
+              <div class="card loan-status-card">
+                <div class="card-body flex-row justify-between">
+                  <div>
+                    <span class="card-label">Home Mortgage</span>
+                    <h3 class="loan-balance">₹425,000.00</h3>
+                    <p class="card-desc">Aura Home Loans • Fixed 3.2% interest</p>
+                  </div>
+                  <div class="align-right">
+                    <span class="due-tag">Due Aug 01</span>
+                    <button class="action-btn-primary make-payment-btn" data-loan="Mortgage" data-amount="1850">Pay ₹1,850</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card loan-status-card">
+                <div class="card-body flex-row justify-between">
+                  <div>
+                    <span class="card-label">Electric SUV Auto Loan</span>
+                    <h3 class="loan-balance">₹34,800.00</h3>
+                    <p class="card-desc">Aura Auto Credit • Fixed 4.5% interest</p>
+                  </div>
+                  <div class="align-right">
+                    <span class="due-tag">Due Jul 28</span>
+                    <button class="action-btn-primary make-payment-btn" data-loan="Auto Loan" data-amount="680">Pay ₹680</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 7: ANALYTICS -->
+        <div id="view-analytics" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Advanced Portfolio Analytics</h2>
+            <div class="dashboard-grid" style="padding:0;">
+              <div class="card col-span-8">
+                <div class="card-header"><h3 class="card-title-small">In-depth Cash Flow (Monthly Trends)</h3></div>
+                <div class="card-body">
+                  <div id="analyticsGrowthChart" class="chart-container"></div>
+                </div>
+              </div>
+              <div class="card col-span-4">
+                <div class="card-header"><h3 class="card-title-small">Risk Profile Index</h3></div>
+                <div class="card-body radial-chart-wrapper">
+                  <div id="riskProfileRadial"></div>
+                  <div class="radial-stats">
+                    <div class="stat-item" style="text-align:center;width:100%;">
+                      <span class="stat-label">System Assessment</span>
+                      <span class="stat-val highlight" style="color:var(--accent-green)">Moderate Growth Profile</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 8: BUDGET -->
+        <div id="view-budget" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Personal Budgets</h2>
+            <div class="view-row">
+              <div class="card budget-management-card">
+                <div class="card-header"><h3 class="card-title-small">Configure Targets</h3></div>
+                <div class="card-body">
+                  <div class="budget-slider-item">
+                    <div class="budget-slider-header">
+                      <span>Dining & Cafes</span>
+                      <span id="budgetDiningVal">₹1,200 / ₹1,500</span>
+                    </div>
+                    <input type="range" class="budget-range-slider" min="100" max="3000" value="1500" data-target="budgetDiningVal" data-current="1200">
+                  </div>
+                  <div class="budget-slider-item">
+                    <div class="budget-slider-header">
+                      <span>Technology & Gadgets</span>
+                      <span id="budgetTechVal">₹2,500 / ₹3,000</span>
+                    </div>
+                    <input type="range" class="budget-range-slider" min="500" max="6000" value="3000" data-target="budgetTechVal" data-current="2500">
+                  </div>
+                  <div class="budget-slider-item">
+                    <div class="budget-slider-header">
+                      <span>Entertainment & Subs</span>
+                      <span id="budgetEntVal">₹350 / ₹500</span>
+                    </div>
+                    <input type="range" class="budget-range-slider" min="50" max="1000" value="500" data-target="budgetEntVal" data-current="350">
+                  </div>
+                  <button class="action-btn-primary full-width-btn" id="saveBudgetSettingsBtn">Save Allocations</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 9: NOTIFICATIONS -->
+        <div id="view-notifications" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Notification Center</h2>
+            <div class="card notification-center-card">
+              <div class="card-header">
+                <h3 class="card-title-small">All Alerts</h3>
+                <button class="view-all-link" id="clearNotificationCenterBtn" style="background:none;border:none;cursor:pointer;">Clear All Notifications</button>
+              </div>
+              <div class="card-body">
+                <div class="notifications-center-list" id="notificationCenterList">
+                  <!-- Programmatically populated alerts list -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 9.5: PROFILE -->
+        <div id="view-profile" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">My Profile</h2>
+            <div class="profile-layout-grid">
+              <!-- Profile Header Summary Card -->
+              <div class="card profile-header-card">
+                <div class="card-body">
+                  <div class="profile-header-flex">
+                    <div class="profile-avatar-large-wrapper">
+                      <img src="user-profile.png" alt="Profile Avatar" class="profile-avatar-large">
+                      <label for="avatarUploadInput" class="avatar-upload-label" title="Change photo"><i data-lucide="camera"></i></label>
+                      <input type="file" id="avatarUploadInput" class="hidden" accept="image/*">
+                    </div>
+                    <div class="profile-header-details">
+                      <h3>SHIJNAS YUNUS</h3>
+                      <p class="profile-role-badge">Premium Member</p>
+                      <p class="profile-meta-text">Aura ID: #AURA-98283</p>
+                    </div>
+                    <div class="profile-header-stats">
+                      <div class="p-header-stat" style="margin-right:20px;">
+                        <span class="stat-label">Credit Score</span>
+                        <span class="stat-val highlight" style="color:var(--accent-green)">812</span>
+                      </div>
+                      <div class="p-header-stat">
+                        <span class="stat-label">Member Since</span>
+                        <span class="stat-val">July 2024</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Left Card: Personal Details Form -->
+              <div class="card profile-form-card col-span-8">
+                <div class="card-header"><h3 class="card-title-small">Personal Details</h3></div>
+                <div class="card-body">
+                  <form id="profileForm">
+                    <div class="form-grid">
+                      <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="profileFirstName" class="form-input" value="SHIJNAS" required>
+                      </div>
+                      <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="profileLastName" class="form-input" value="YUNUS" required>
+                      </div>
+                      <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="profileEmail" class="form-input" value="shijnas@aurabank.com" required>
+                      </div>
+                      <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="profilePhone" class="form-input" value="+91 98765 43210" required>
+                      </div>
+                      <div class="form-group">
+                        <label>Language</label>
+                        <select class="form-select">
+                          <option>English (IN)</option>
+                          <option>English (US)</option>
+                          <option>Hindi (IN)</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label>Timezone</label>
+                        <select class="form-select">
+                          <option>Asia/Kolkata (GMT+05:30)</option>
+                          <option>UTC (GMT+00:00)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <button type="submit" class="action-btn-primary" style="margin-top:16px;">Save Changes</button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Right Card: Account Security & Badges -->
+              <div class="card profile-security-card col-span-4">
+                <div class="card-header"><h3 class="card-title-small">Security & Limits</h3></div>
+                <div class="card-body">
+                  <div class="card-control-item" style="border:none;padding:12px 0 20px 0;border-bottom:1px solid var(--border-color);">
+                    <div>
+                      <h4>Two-Factor Authentication</h4>
+                      <p class="card-desc">Protect your profile details with SMS/Email checks</p>
+                    </div>
+                    <label class="switch-container">
+                      <input type="checkbox" checked id="profileTwoFa">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  
+                  <div class="profile-security-item" style="margin-top:16px;">
+                    <h4>Daily Transfer Limits</h4>
+                    <div class="limit-bar-wrapper">
+                      <div class="limit-bar-header">
+                        <span>₹1,50,000 / ₹5,00,000</span>
+                        <span class="card-desc">Limit Used</span>
+                      </div>
+                      <div class="limit-bar-track">
+                        <div class="limit-bar-fill" style="width: 30%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button type="button" class="action-btn-primary full-width-btn" id="changePasswordBtn" style="margin-top:20px;background:none;border:1px solid var(--border-color);box-shadow:none;color:var(--text-primary)">Change Password</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 10: SETTINGS -->
+        <div id="view-settings" class="view-pane">
+          <div class="view-container">
+            <h2 class="view-title">Profile & Preferences</h2>
+            <div class="card settings-edit-card">
+              <div class="card-body">
+                <form id="settingsForm">
+                  <h3 class="settings-sec-title">Personal Settings</h3>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label>First Name</label>
+                      <input type="text" id="settingsFirstName" class="form-input" value="Shijnas" required>
+                    </div>
+                    <div class="form-group">
+                      <label>Last Name</label>
+                      <input type="text" id="settingsLastName" class="form-input" value="Yunus" required>
+                    </div>
+                    <div class="form-group">
+                      <label>Email Address</label>
+                      <input type="email" id="settingsEmail" class="form-input" value="shijnas@aurabank.com" required>
+                    </div>
+                  </div>
+                  
+                  <h3 class="settings-sec-title">Security & Authentications</h3>
+                  <div class="card-control-item" style="border:none;padding:12px 0;">
+                    <div>
+                      <h4>Two-Factor Authentication</h4>
+                      <p class="card-desc">Receive confirmation notifications on login attempts</p>
+                    </div>
+                    <label class="switch-container">
+                      <input type="checkbox" checked id="twoFaCheckbox">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="card-control-item" style="border:none;padding:12px 0;">
+                    <div>
+                      <h4>Automated Insights Analysis</h4>
+                      <p class="card-desc">Allow Aura AI engine to analyze your balances</p>
+                    </div>
+                    <label class="switch-container">
+                      <input type="checkbox" checked id="aiAnalysisCheckbox">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  
+                  <button type="submit" class="action-btn-primary" style="margin-top:16px;">Save System Preferences</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Glass Modal Overlay -->
+  <div id="appModal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal Title</h3>
+        <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close Modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Modal body content rendered dynamically -->
+      </div>
+      <div class="modal-footer" id="modalFooter">
+        <!-- Optional button CTAs -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation (Only visible on mobile screens) -->
+  <nav class="mobile-bottom-nav">
+    <a class="mobile-nav-item active" data-target="view-dashboard">
+      <i data-lucide="layout-dashboard"></i>
+      <span>Home</span>
+    </a>
+    <a class="mobile-nav-item" data-target="view-transactions">
+      <i data-lucide="arrow-left-right"></i>
+      <span>History</span>
+    </a>
+    <a class="mobile-nav-item" data-target="view-cards">
+      <i data-lucide="credit-card"></i>
+      <span>Cards</span>
+    </a>
+    <a class="mobile-nav-item" data-target="view-investments">
+      <i data-lucide="trending-up"></i>
+      <span>Invest</span>
+    </a>
+    <a class="mobile-nav-item" data-target="view-settings">
+      <i data-lucide="settings"></i>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <!-- JS Script -->
+  <script src="app.js"></script>
+</body>
+</html>
